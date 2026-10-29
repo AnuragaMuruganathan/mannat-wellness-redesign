@@ -1,26 +1,151 @@
 @import "tailwindcss";
 
+/* Desktop screens tall enough to hold a whole section: sections lock to the viewport. */
+@custom-variant fit (@media (min-width: 1024px) and (min-height: 640px));
+/* Fit screens with extra height: reveal secondary details. */
+@custom-variant tall (@media (min-width: 1024px) and (min-height: 820px));
+
+@theme {
+  --color-leaf: #0f9b0f;
+  --color-leaf-600: #0c7a12;
+  --color-leaf-800: #0b4d17;
+  --color-mint: #77dd77;
+  --color-mint-50: #eef9ea;
+  --color-peach: #ffbc7d;
+  --color-peach-50: #fff3e6;
+  --color-sand: #fae0ab;
+  --color-cream: #fbf8f1;
+  --color-paper: #ffffff;
+  --color-ink: #1e2a1e;
+  --color-muted: #4d5b4d;
+  --color-line: #e7e1d3;
+
+  --font-display: var(--font-audiowide), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-exo), ui-sans-serif, system-ui, sans-serif;
+
+  /* House rule: no gap or padding between elements above 5px. */
+  --spacing-tight: 5px;
+
+  /* Small enough that text 5px from a card edge clears the corner. */
+  --radius-blob: 0.625rem;
+  --shadow-soft: 0 1px 2px rgb(30 42 30 / 0.04), 0 12px 32px -12px rgb(30 42 30 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(30 42 30 / 0.05), 0 24px 48px -16px rgb(30 42 30 / 0.28);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --nav-h: 64px;
+  --chakra: linear-gradient(90deg, #6a2c91, #2e3192, #0072bc, #0f9b0f, #f7d117, #f7941d, #e11d24);
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 1024px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --nav-h: 76px;
+  }
+}
+
+/* One full screen below the fixed nav. */
+@utility h-screen-fit {
+  height: calc(100svh - var(--nav-h));
+}
+
+/* Half a screen, for two sections sharing one viewport. */
+@utility h-screen-half {
+  height: calc((100svh - var(--nav-h)) / 2);
+}
+
+@utility bg-chakra {
+  background-image: var(--chakra);
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-h);
+  -webkit-text-size-adjust: 100%;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Opacity only: a transform here would trap fixed-position children. */
+.page-enter {
+  animation: page-enter 0.4s var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-enter {
+    animation: none;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+a,
+button,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-leaf-600);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--color-mint);
+  color: var(--color-ink);
+}
+
+/* Organic arch mask used for hero and feature imagery. */
+.arch {
+  border-radius: 999px 999px var(--radius-blob) var(--radius-blob);
+}
+
+/* Shallow arch for landscape imagery, where a full semicircle would eat the frame. */
+.arch-wide {
+  border-radius: 50% 50% var(--radius-blob) var(--radius-blob) / 7rem 7rem var(--radius-blob) var(--radius-blob);
+}
+
+.blob {
+  border-radius: 58% 42% 55% 45% / 46% 52% 48% 54%;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

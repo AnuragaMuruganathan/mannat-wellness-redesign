@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mannat UI Audit</title>
+<meta name="description" content="UI/UX and performance audit of the Mannat Wellness Next.js site, 27 Oct 2026.">
+<style>
+:root{
+  --bg:#f7f5ef; --surface:#ffffff; --surface-2:#f0ede4; --ink:#1d241d; --muted:#5a645a; --line:#e2ddd0;
+  --accent:#0c7a12; --accent-ink:#ffffff;
+  --crit:#b42318; --crit-bg:#fde8e6; --high:#b54708; --high-bg:#fdefdf; --med:#8a6d00; --med-bg:#fbf3d0; --low:#3d5a80; --low-bg:#e5edf7;
+  --code-bg:#efece3;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111511; --surface:#181d18; --surface-2:#1f251f; --ink:#e7ebe5; --muted:#a3ada1; --line:#2c342c;
+    --accent:#5fcf66; --accent-ink:#0c160c;
+    --crit:#ff8a7e; --crit-bg:#3a1714; --high:#ffb068; --high-bg:#3a2410; --med:#f0d36a; --med-bg:#332b0c; --low:#9cc0ff; --low-bg:#17233a;
+    --code-bg:#232a23; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111511; --surface:#181d18; --surface-2:#1f251f; --ink:#e7ebe5; --muted:#a3ada1; --line:#2c342c;
+  --accent:#5fcf66; --accent-ink:#0c160c;
+  --crit:#ff8a7e; --crit-bg:#3a1714; --high:#ffb068; --high-bg:#3a2410; --med:#f0d36a; --med-bg:#332b0c; --low:#9cc0ff; --low-bg:#17233a;
+  --code-bg:#232a23; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+code{font:0.86em/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code-bg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code-bg);padding:12px 14px;border-radius:8px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace;margin:8px 0}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+h1{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.1;margin:0 0 6px;letter-spacing:-0.01em;text-wrap:balance}
+h2{font-size:1.3rem;margin:36px 0 10px;scroll-margin-top:16px;text-wrap:balance}
+h3{font-size:1rem;margin:0}
+.sub{color:var(--muted);margin:0}
+.themebtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;height:36px;padding:0 14px;font:inherit;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0 6px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.86rem}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;margin:12px 0}
+.note.warn{border-left-color:var(--high)}
+.note p{margin:4px 0}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+nav.toc a{font-size:.85rem;text-decoration:none;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:5px 10px;border-radius:999px}
+nav.toc a:hover{border-color:var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:18px 0 4px}
+.filters span{color:var(--muted);font-size:.85rem;margin-right:4px}
+.chip{font:inherit;font-size:.82rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;height:32px;padding:0 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:8px}
+.f{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.f[hidden]{display:none}
+.fh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.id{font:12px ui-monospace,Consolas,monospace;color:var(--muted)}
+.sev{font-size:.72rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.sev.c{color:var(--crit);background:var(--crit-bg)} .sev.h{color:var(--high);background:var(--high-bg)}
+.sev.m{color:var(--med);background:var(--med-bg)} .sev.l{color:var(--low);background:var(--low-bg)}
+.f p{margin:0}
+.f .where{color:var(--muted);font-size:.86rem}
+.f .fix{border-top:1px dashed var(--line);padding-top:6px}
+.f .fix b{color:var(--accent)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);font-weight:600;position:sticky;top:0}
+td.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.tag{font-size:.75rem;padding:1px 6px;border-radius:4px;background:var(--surface-2);white-space:nowrap}
+.tag.bad{color:var(--crit);background:var(--crit-bg)}
+ol.steps{padding-left:20px;margin:6px 0} ol.steps li{margin:4px 0}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:640px){ body{font-size:14.5px} .stat b{font-size:1.3rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>Mannat Wellness: UI/UX &amp; performance audit</h1>
+    <p class="sub">Next.js 15 build, 3 routes (<code>/</code>, <code>/ytt-200</code>, <code>/retreats/2-day-couples</code>). Audited 27 Oct 2026 against Vercel's Web Interface Guidelines and the ui-ux-pro-max checklist, using a production build measured in Chromium at 1440×900, 1280×720, 1024×768 and 390×844.</p>
+  </div>
+  <button class="themebtn" type="button" id="theme">Toggle theme</button>
+</header>
+
+<div class="stats">
+  <div class="stat"><b>4</b><span>Critical</span></div>
+  <div class="stat"><b>11</b><span>High</span></div>
+  <div class="stat"><b>21</b><span>Medium</span></div>
+  <div class="stat"><b>8</b><span>Low</span></div>
+  <div class="stat"><b>66</b><span>Containers with gaps over 5px (home)</span></div>
+  <div class="stat"><b>5.2&nbsp;→&nbsp;~1.8&nbsp;MB</b><span>public/images after the plan</span></div>
+</div>
+
+<div class="note">
+  <p><b>Rules from your brief that this audit and the plan follow.</b> No play or pause button is added. No slide counters or position numbers are added to carousels or moving images. Any spacing above 5px is flagged for reduction. <b>No project configuration was changed</b> during the audit (<code>next.config.ts</code>, <code>package.json</code> and the source files are untouched). The only new file is this report.</p>
+  <p>What looks fine: no horizontal scroll at any size, no console errors or warnings, no content clipped by the fit-to-screen sections, every tap target is at least 44px tall, there is a skip link, the mobile menu traps focus, motion respects reduced-motion settings, and form fields have labels, <code>autocomplete</code> and inline errors.</p>
+</div>
+
+<div class="note">
+  <p><b>Status, 29 Oct 2026: fixes applied.</b> Every finding below has been worked through. Re-measured on a production build at 1440×900, 1280×720, 1024×768 and 390×844: no gaps or padding above 5px (the only exception is <code>&lt;main&gt;</code>'s offset for the fixed nav), no text under 13px, no horizontal scroll, clipping or console errors, and no requests to Vercel Image Optimization. <code>public/</code> went from 5.2 MB to 2.2 MB.</p>
+  <p><b>Still open (needs the business):</b> the couple's retreat price (the live site doesn't list one either, so the page says "On request"), confirmation of the YTT dates, and a larger original photo of Ni Kadek.</p>
+</div>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#critical">Critical</a><a href="#images">Unsuitable images</a><a href="#spacing">Spacing over 5px</a><a href="#empty">Dead space</a>
+  <a href="#align">Alignment</a><a href="#congested">Congested screens</a><a href="#type">Type &amp; contrast</a><a href="#a11y">Interaction &amp; a11y</a>
+  <a href="#content">Content &amp; UX copy</a><a href="#mobile">Mobile</a><a href="#perf">Performance &amp; Vercel storage</a><a href="#plan">Implementation order</a>
+</nav>
+
+<div class="filters" role="group" aria-label="Filter findings by severity">
+  <span>Show:</span>
+  <button class="chip" type="button" data-f="all" aria-pressed="true">All</button>
+  <button class="chip" type="button" data-f="c" aria-pressed="false">Critical</button>
+  <button class="chip" type="button" data-f="h" aria-pressed="false">High</button>
+  <button class="chip" type="button" data-f="m" aria-pressed="false">Medium</button>
+  <button class="chip" type="button" data-f="l" aria-pressed="false">Low</button>
+</div>
+
+<!-- ============ CRITICAL ============ -->
+<h2 id="critical">Critical</h2>
+<div class="list">
+  <article class="f" data-s="c">
+    <div class="fh"><span class="sev c">Critical</span><span class="id">PERF-01</span><h3>Every image goes through Vercel Image Optimization</h3></div>
+    <p><code>next.config.ts</code> has no <code>images</code> settings, so all <code>next/image</code> requests go through <code>/_next/image</code>. The home page alone made 41–47 optimizer requests per viewport, and each new (image, width) pair counts against the Vercel quota.</p>
+    <p class="where">next.config.ts:3-5 · every <code>&lt;Image&gt;</code> in components/ and app/</p>
+    <p class="fix"><b>Fix:</b> merge <code>images: { unoptimized: true }</code> into the existing config (snippet in <a href="#perf">Performance</a>), and pre-size and compress the files themselves so that turning the optimizer off doesn't send oversized images.</p>
+  </article>
+  <article class="f" data-s="c">
+    <div class="fh"><span class="sev c">Critical</span><span class="id">IMG-01</span><h3>"Highlights" shows expired 2024 event posters</h3></div>
+    <p>Every tile is a dated flyer: Full Moon (17 Oct 2024), Sound Bath (20 Oct 2024), Thai Monks (12 Oct 2024), 4-Day Retreat (Jan–Mar 2024), LIC Talkshow (Mar 2024). The copy beside them says "every week at Mannat". The flyers are dense with small text, so the prices, times and phone numbers can't be read in 247px tiles (173px on mobile). One tile is an insurance seminar, which doesn't fit a wellness brand.</p>
+    <p class="where">lib/content.ts:84-93 · components/sections/Highlights.tsx:9-31, 56-72</p>
+    <p class="fix"><b>Fix:</b> use photos of recurring experiences (sound bath, fire ceremony, Qi Gong, acro yoga) with a short title under each, rather than flyers. Drop the talkshow. If a flyer must stay, show it only while the event is upcoming.</p>
+  </article>
+  <article class="f" data-s="c">
+    <div class="fh"><span class="sev c">Critical</span><span class="id">IMG-02</span><h3>The couple's retreat hero shows one person alone</h3></div>
+    <p>The hero uses <code>retreat/villa-2.webp</code> (two people lying on a deck), but the <code>arch-wide</code> crop cuts it to a single man on a mat. That is the wrong message for a couples product, and it is the first thing a visitor sees.</p>
+    <p class="where">app/retreats/2-day-couples/page.tsx:25 · components/DetailHero.tsx:82-95</p>
+    <p class="fix"><b>Fix:</b> use a photo that shows two people inside the crop, or set <code>object-position</code> so both people stay in frame. Good candidates from existing assets: <code>retreat/hero.webp</code> (currently unused) or a cropped <code>villa-2</code> that keeps both figures.</p>
+  </article>
+  <article class="f" data-s="c">
+    <div class="fh"><span class="sev c">Critical</span><span class="id">TYP-01</span><h3>Audiowide's slashed zero turns prices into "$2,8ØØ"</h3></div>
+    <p>Audiowide draws 0 as a slashed Ø. Headings, prices and dates read as "2ØØ Hour Yoga Teacher Training", "$3,Ø5Ø" and "Jan 6–26, 2Ø27". On a page that sells by price, this hurts trust and readability.</p>
+    <p class="where">app/globals.css:23, 99-106 · ytt-200/page.tsx:205 (prices) · DetailHero.tsx:75 · Programs.tsx:51 · nav "YTT 200"</p>
+    <p class="fix"><b>Fix:</b> set numbers in Exo 2: wrap prices, dates and the "200" in headings in a <code>font-sans tabular-nums</code> span, or keep Audiowide for words only.</p>
+  </article>
+</div>
+
+<!-- ============ IMAGES ============ -->
+<h2 id="images">Unsuitable, duplicated or weak images</h2>
+<div class="list">
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">IMG-03</span><h3>The same photos repeat across consecutive screens</h3></div>
+    <p><code>locations/kenran-3.jpg</code> (floating breakfast) appears <b>4 times</b>: hero tile, Locations, the Programs card, and the retreat hero circle. <code>retreat/villa-1.webp</code> appears <b>3 times</b>: hero tile, the Programs card, and the YTT hero. On the home page, <code>kenran-1.jpg</code> is in the hero and again one screen later in Locations, <code>about/mission.jpg</code> is in About and again in Highlights, and <code>villa-3</code> (thali) is in Story and on the YTT page. The site ends up feeling like it only has five photos.</p>
+    <p class="where">Hero.tsx:19-20, 99 · lib/content.ts:44, 60, 73 · About.tsx:88 · Highlights.tsx:47 · Story.tsx:44 · ytt-200/page.tsx:28, 161 · retreats/…/page.tsx:26</p>
+    <p class="fix"><b>Fix:</b> each photo should appear once per page and at most twice on the whole site. There are unused originals you can swap in: <code>about/why-us.jpg</code>, <code>retreat/hero.webp</code>, <code>locations/kenran-4.jpg</code>, and <code>kenran-gallery-3/4/5.jpeg</code>. Replace the Highlights circle (Highlights.tsx:46-48) with nothing or a unique image.</p>
+  </article>
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">IMG-04</span><h3>The alt text describes a different photo</h3></div>
+    <p>The "Heal, Renew, Thrive" card shows hands in a mudra beside water (<code>beach-sunset.jpeg</code>), but its alt says "Swimming in an infinity pool above the jungle". That text belongs to <code>mission.jpg</code>.</p>
+    <p class="where">components/sections/About.tsx:50 · lib/content.ts:29</p>
+    <p class="fix"><b>Fix:</b> change it to "Hands in a meditation mudra by the water".</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">IMG-05</span><h3>The "Online &amp; on-site" avatar has baked-in artifacts</h3></div>
+    <p><code>about/welcome.png</code> was already cropped to a circle on black and has a white frangipani on it. In the avatar stack, the flower and dark edge show inside the circle. It weighs 375 KB for an 80px avatar.</p>
+    <p class="where">components/sections/About.tsx:88</p>
+    <p class="fix"><b>Fix:</b> replace it with a clean square photo (for example <code>why-us.jpg</code>) saved at 160px WebP, about 5 KB.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">IMG-06</span><h3>The YTT teacher circle shows a baked-in flower and green corners</h3></div>
+    <p><code>ytt/teacher.png</code> is an Elementor thumbnail with a circle, green background and frangipani built in. <code>scale-[1.1]</code> hides the corners but not the flower at the bottom edge.</p>
+    <p class="where">components/DetailHero.tsx:104 · app/ytt-200/page.tsx:29 · scripts/fetch-assets.mjs (elementor/thumbs/… source)</p>
+    <p class="fix"><b>Fix:</b> fetch the original <code>Yoga-Teacher-min.png</code> from the WordPress uploads folder (the full image, not the thumb), or use another shala photo.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">IMG-07</span><h3>The lead teacher photo is blurry</h3></div>
+    <p><code>team/ni-kadek.jpg</code> is only 300×300 but is shown at 288×375 in the Packages teacher card and 568px wide on mobile. That is a 2.5–4× upscale on retina screens, and it looks soft next to the sharp package cards.</p>
+    <p class="where">app/ytt-200/page.tsx:226-236 · lib/content.ts:196</p>
+    <p class="fix"><b>Fix:</b> get a larger original (at least 800px), or show her as an avatar of 96px or less next to her bio.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">IMG-08</span><h3>3D clip-art icons clash with the rest of the site</h3></div>
+    <p>The retreat highlights use glossy multi-colour 3D icons (<code>icon-yoga/spa/all-inclusive/vegetarian.png</code>). Everywhere else the site uses line icons in mint circles (lucide) and real photography, so these look like a different website.</p>
+    <p class="where">app/retreats/2-day-couples/page.tsx:41-55 · lib/content.ts:204-207</p>
+    <p class="fix"><b>Fix:</b> use the same pattern as the YTT highlights: a lucide icon (<code>Flower2</code>, <code>Sparkles</code>, <code>BedDouble</code>, <code>Salad</code>) in a <code>bg-mint-50</code> circle. Then delete the four PNGs.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">IMG-09</span><h3>Logos are too small to read inside circles and cards</h3></div>
+    <p>The Kenran logo (a gold mark on a square) shrinks to an unreadable speck at 40px in the hero caption and the contact card. In the retreat hero badge, a 64px logo floats in a 390×200 empty white card. Natti's square logo is boxed inside a circle.</p>
+    <p class="where">Hero.tsx:107-109 · BookContact.tsx:82-84 · DetailHero.tsx:110-118 · Story.tsx:33-35 · ytt-200/page.tsx:146-148</p>
+    <p class="fix"><b>Fix:</b> drop the 40px logo chips and keep the text label. In the badge card, size the logo to the card's height, or replace the card with one line of text.</p>
+  </article>
+  <article class="f" data-s="l">
+    <div class="fh"><span class="sev l">Low</span><span class="id">IMG-10</span><h3>Team portraits don't match each other</h3></div>
+    <p>The set mixes a studio headshot on bright blue (Gaurav, cropped to an extreme close-up), action poses (Sanjay, Yogi, Ni Kadek), and environmental portraits. In the 136×321 arches at 1440px, faces sit at different heights.</p>
+    <p class="where">components/sections/Team.tsx:18-25 · public/images/team/*</p>
+    <p class="fix"><b>Fix:</b> crop every portrait to head and shoulders at the same scale with <code>object-position</code> set per person, and use a shorter arch (3:4) so faces line up.</p>
+  </article>
+  <article class="f" data-s="l">
+    <div class="fh"><span class="sev l">Low</span><span class="id">IMG-11</span><h3>Generic hotel-room shots sit in large, prominent tiles</h3></div>
+    <p><code>rcg-3.jpg</code> (a plain white bedroom) and <code>kenran-gallery-4.jpeg</code> (a bathroom) look like stock photos and weaken the "magical resort" pitch.</p>
+    <p class="where">lib/content.ts:51 · ytt-200/page.tsx:110 · lib/content.ts:231</p>
+    <p class="fix"><b>Fix:</b> use them as the smallest tile, or swap in shala or pool photos.</p>
+  </article>
+  <article class="f" data-s="l">
+    <div class="fh"><span class="sev l">Low</span><span class="id">IMG-12</span><h3>Alt text like "view 1", "view 2" doesn't describe anything</h3></div>
+    <p>Alt text such as "Royal Casa Ganesha, view 2" and "Mannat Wellness villa and Kenran Resort, view 3" doesn't tell a screen-reader user what the photo shows.</p>
+    <p class="where">Locations.tsx:36 · ytt-200/page.tsx:112 · retreats/…/page.tsx:126</p>
+    <p class="fix"><b>Fix:</b> store an alt string with each image path in <code>content.ts</code> (for example "Bamboo entrance pavilion", "Aerial view over rice fields").</p>
+  </article>
+</div>
+
+<!-- ============ SPACING ============ -->
+<h2 id="spacing">Spacing above 5px (reduce all of it)</h2>
+<div class="note">
+  <p>I measured the rendered pages. The <b>home page has 66 flex/grid containers with gaps over 5px and 38 blocks with padding over 5px</b> (YTT: 57 and 24, Retreat: 47 and 19). The values found were 6, 8, 10, 12, 14, 16, 20, 24, 32 and 40px. No margins over 5px were found, because all spacing comes from <code>gap</code> and <code>padding</code>.</p>
+  <p>Suggested approach: add one token to <code>@theme</code> (<code>--spacing-tight: 5px</code>) and replace each value in the table with <code>gap-tight</code>, <code>p-tight</code>, <code>px-tight</code> and so on.</p>
+</div>
+<div class="note warn">
+  <p><b>Two side effects to handle in the same change:</b></p>
+  <p>1. Cards use a 36px corner radius (<code>--radius-blob: 2.25rem</code>). With only 5px of padding, text runs into the rounded corners, so reduce the card radius to 8–10px wherever padding becomes 5px.</p>
+  <p>2. Sections are locked to one screen (<code>fit:h-screen-fit</code>). Space freed by smaller gaps gets absorbed by stretched cards rather than disappearing, so pair this with <a href="#empty">LAY-01</a>.</p>
+  <p>Padding inside controls (buttons, inputs, chips) is left out of the table on purpose. Shrinking it doesn't change spacing between elements and would cramp labels.</p>
+</div>
+<div class="tbl" data-s="h">
+<table>
+  <thead><tr><th>Where</th><th>Files and lines</th><th>Now</th><th>Target</th></tr></thead>
+  <tbody>
+    <tr><td>Page side gutter</td><td>Section.tsx:28 · Nav.tsx:133</td><td>16 / 24 / 40px (<code>px-4 sm:px-6 lg:px-10</code>)</td><td>5px</td></tr>
+    <tr><td>Section top/bottom padding</td><td>Hero.tsx:40 (40/32px) · DetailHero.tsx:32 (32px) · About.tsx:48 · Locations.tsx:11 · Programs.tsx:13 · Highlights.tsx:37 · Team.tsx:9 · Story.tsx:10 · BookContact.tsx:33 · ytt-200/page.tsx:36, 107, 171 · retreats/…/page.tsx:33, 121</td><td>20–24px (<code>py-6 lg:py-5</code>, <code>pt-6</code>, <code>pb-6</code>)</td><td>5px</td></tr>
+    <tr><td>Gap between cards in a section</td><td>About.tsx:48, 55 · Locations.tsx:21 · Programs.tsx:19 · Story.tsx:10 · BookContact.tsx:33 · ytt-200/page.tsx:36, 37, 117, 172, 187, 188, 214 · retreats/…/page.tsx:33, 34, 79, 121, 131, 139</td><td>16px (<code>gap-4</code>)</td><td>5px</td></tr>
+    <tr><td>Heading row to card grid</td><td>Locations.tsx:11 · Programs.tsx:13 · Highlights.tsx:37 · Team.tsx:9</td><td>20px (<code>gap-5</code>)</td><td>5px</td></tr>
+    <tr><td>Text column to image column</td><td>Hero.tsx:40 (<code>gap-10 lg:gap-6</code>) · DetailHero.tsx:32 · Highlights.tsx:37 and Team.tsx:9 (<code>lg:gap-8</code>)</td><td>24–40px</td><td>5px</td></tr>
+    <tr><td>Hero text stack (h1 → line → buttons → chips)</td><td>Hero.tsx:41 (<code>gap-6 lg:gap-8</code>) · DetailHero.tsx:33 (<code>gap-6 lg:gap-7</code>)</td><td>24–32px</td><td>5px</td></tr>
+    <tr><td>Image tiles and mosaics</td><td>Hero.tsx:90, 119 · Locations.tsx:25 (8px) · Highlights.tsx:56 · Team.tsx:15 · ytt-200/page.tsx:43, 109, 133 · retreats/…/page.tsx:40, 69, 123 · DetailHero.tsx:81, 97</td><td>12–16px (<code>gap-3 lg:gap-4</code>)</td><td>5px</td></tr>
+    <tr><td>Card inner padding</td><td>About.tsx:29, 57, 86 · Programs.tsx:42 · Story.tsx:12, 32 · BookContact.tsx:35, 44 · ListCard.tsx:22 · DetailHero.tsx:110 · ytt-200/page.tsx:50, 81, 118, 135, 144, 191, 230 · retreats/…/page.tsx:45, 71, 87, 148</td><td>16–28px (<code>p-4…p-7</code>)</td><td>5px, and drop the radius to 8–10px</td></tr>
+    <tr><td>Stacks inside cards</td><td>About.tsx:57 (<code>gap-6</code>), 66, 100 · Story.tsx:12 (<code>gap-6 lg:gap-8</code>), 16 (<code>gap-5</code>), 18 (<code>gap-4</code>) · Programs.tsx:42 (<code>gap-4</code>) · BookContact.tsx:35, 44 (<code>gap-5</code>) · ytt-200/page.tsx:50 (<code>gap-6</code>), 81, 191 (<code>gap-5</code>) · retreats/…/page.tsx:45, 87 (<code>gap-4</code>)</td><td>12–32px</td><td>5px</td></tr>
+    <tr><td>List rows, fact rows, chip rows</td><td>Locations.tsx:46, 53 (<code>gap-x-3/4</code>) · ListCard.tsx:22, 24 (<code>gap-x-4 gap-y-2</code>) · BookContact.tsx:47 (<code>gap-y-3.5</code>) · About.tsx:32 · Hero.tsx:65, 76 · ytt-200/page.tsx:71, 87-89 (<code>py-1.5</code>) · retreats/…/page.tsx:96</td><td>6–16px</td><td>5px (4px for list rows)</td></tr>
+    <tr><td>Booking form</td><td>BookingForm.tsx:81 (<code>gap-x-4 gap-y-3 tall:gap-y-4</code>), 60 (label gap 6px), 102 (<code>gap-3</code>)</td><td>6–16px</td><td>5px</td></tr>
+    <tr><td>Footer</td><td>Footer.tsx:16 (<code>gap-5 py-5 lg:gap-6</code>), 17 (<code>gap-5</code>), 37 (<code>gap-x-6 sm:gap-x-10</code>), 39, 41 (<code>xl:gap-5</code>)</td><td>20–40px</td><td>5px</td></tr>
+    <tr><td>Nav bar and mobile sheet</td><td>Nav.tsx:133 (<code>gap-6</code>), 219 (<code>px-6 pb-8 pt-4</code>), 248 (<code>gap-4 pt-8</code>)</td><td>16–32px</td><td>5px</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============ EMPTY ============ -->
+<h2 id="empty">Dead space from stretched cards</h2>
+<div class="list">
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">LAY-01</span><h3>One-screen sections stretch cards and leave large empty holes</h3></div>
+    <p>Because every section is locked to the viewport height, cards use <code>h-full</code> with <code>justify-between</code> or <code>justify-center</code>, and the extra height becomes empty space. These holes are much bigger than 5px and smaller gap tokens won't remove them. Measured at 1440×900:</p>
+    <ul>
+      <li><b>Book your stay:</b> about 150px empty above and below the form (BookContact.tsx:35 <code>h-full justify-center</code>).</li>
+      <li><b>Online &amp; on-site:</b> about 140px gap between the avatars and the title (About.tsx:86 <code>lg:justify-between</code>).</li>
+      <li><b>Host your retreat:</b> about 70px holes between the text, list and button (About.tsx:57).</li>
+      <li><b>Highlights left column:</b> heading, circle and button spread over 780px (Highlights.tsx:38 <code>justify-between</code>).</li>
+      <li><b>YTT and Retreat hero badge card:</b> logo at the top, label at the bottom, about 80px empty between (DetailHero.tsx:110).</li>
+      <li><b>Hero text:</b> about 180px of blank cream above the h1 on home and both detail pages (Hero.tsx:40, DetailHero.tsx:32, vertically centred in an 824px box).</li>
+      <li><b>Logo story card:</b> large white area below the three columns (Story.tsx:12).</li>
+    </ul>
+    <p class="fix"><b>Fix:</b> let cards size to their content (<code>justify-start</code>, no <code>h-full</code> on text cards) and let one image per section take up the extra height (it is already <code>flex-1</code>). Alternatively, change the section lock from a fixed <code>height</code> to a <code>max-height</code> so short content doesn't stretch.</p>
+  </article>
+</div>
+
+<!-- ============ ALIGNMENT ============ -->
+<h2 id="align">Alignment</h2>
+<div class="list">
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">ALN-01</span><h3>Hero tile tops don't line up, and they drift further apart on scroll</h3></div>
+    <p>The right column starts 29px lower than the arch (<code>pt-[12%]</code>), and the two columns move in opposite directions on scroll (<code>archY</code> +6%, <code>sideY</code> −8%). The tops never align, which reads as a mistake rather than a design choice.</p>
+    <p class="where">components/sections/Hero.tsx:27-28, 92, 118-119</p>
+    <p class="fix"><b>Fix:</b> align the tops of both columns, and drop the parallax or give both columns the same value.</p>
+  </article>
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">ALN-02</span><h3>Team photos end at different heights</h3></div>
+    <p>At 1280×720, "Ni Kadek Artuti" wraps to two lines, which pushes her arch 18px shorter than the others. The names and roles below are ragged (one line, two lines, three lines).</p>
+    <p class="where">components/sections/Team.tsx:17-29 (<code>min-h-[3.3rem]</code> is too small) · lib/content.ts:96-102</p>
+    <p class="fix"><b>Fix:</b> give the caption a fixed 2-line height (<code>h-[2lh]</code>) with <code>line-clamp</code>, or use short names ("Ni Kadek"). Lay the list out as a subgrid so every photo row is the same height.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">ALN-03</span><h3>YTT highlight titles sit at different heights in the same row</h3></div>
+    <p>With <code>justify-between</code>, the title of card 01 sits at 318px and card 02 at 339px, because their descriptions wrap differently.</p>
+    <p class="where">app/ytt-200/page.tsx:50, 62-65</p>
+    <p class="fix"><b>Fix:</b> use top alignment (icon, then title, then text) with no <code>justify-between</code>.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">ALN-04</span><h3>Footer links wrap onto two lines at 1024–1279px</h3></div>
+    <p>At 1280×720 every footer link breaks ("Yoga / Training", "Couple's / Retreat", "About / Us") and the copyright wraps onto three lines. The row looks crowded and uneven.</p>
+    <p class="where">components/Footer.tsx:37-58 (<code>grid-cols-3 … xl:flex</code>), 59-63</p>
+    <p class="fix"><b>Fix:</b> add <code>whitespace-nowrap</code> to links, and below <code>2xl</code> show only the 4–5 most useful links or move the footer into two rows.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">ALN-05</span><h3>Single words and items left alone on a line</h3></div>
+    <p>Right-aligned paragraphs leave one or two words on their last line: "from Ubud." (Locations), "heart of Bali." (Programs), "arrival." (YTT deposit note). List and chip rows end with a single item: "Infinity pools", "1 night accommodation", "Laughing yoga · Balinese offering". The Retreat stay tiles wrap to different heights.</p>
+    <p class="where">Locations.tsx:16 · Programs.tsx:16 · ytt-200/page.tsx:71-78, 185 · retreats/…/page.tsx:69-76, 137 · Locations.tsx:53</p>
+    <p class="fix"><b>Fix:</b> apply <code>text-wrap: balance</code> to short paragraphs (and <code>pretty</code> to longer ones). Keep list and chip counts divisible by the column count, or let the last item span the leftover columns.</p>
+  </article>
+</div>
+
+<!-- ============ CONGESTED ============ -->
+<h2 id="congested">Congested screens</h2>
+<div class="list">
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">CNG-01</span><h3>The Highlights grid is visual noise</h3></div>
+    <p>One screen holds nine tiles: eight text-dense flyers in clashing palettes (purple, pink, cyan, cream), each with a blurred copy of itself behind it, plus an Instagram tile. Nothing stands out and none of the text can be read.</p>
+    <p class="where">components/sections/Highlights.tsx:17-18, 56-72</p>
+    <p class="fix"><b>Fix:</b> show 4–5 photo tiles with one-line captions (see IMG-01), remove the blurred duplicates, and keep a single Instagram call to action.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">CNG-02</span><h3>The YTT Program screen is overloaded at 720px tall</h3></div>
+    <p>A heading, six cards with big numbers, a 9-row timeline and six workshop chips (which wrap onto a second row) are packed into 644px.</p>
+    <p class="where">app/ytt-200/page.tsx:35-103</p>
+    <p class="fix"><b>Fix:</b> remove the decorative numbers 01–06, show the workshops as one comma-separated line, and cut the timeline to 6 rows (morning, midday, afternoon, evening).</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">CNG-03</span><h3>The Retreat "What's included" screen packs in three lists, a banner and three photos</h3></div>
+    <p>At 1280×720, the "Optional extras" items wrap onto two lines each ("Melukat / purification", "Motorbike / rental") and the call-to-action banner sits tight against the lists.</p>
+    <p class="where">app/retreats/2-day-couples/page.tsx:120-159</p>
+    <p class="fix"><b>Fix:</b> merge "Not included" and "Optional extras" into one card with two short columns, and move the CTA into the booking section that follows.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">CNG-04</span><h3>The "Talk to us" card crowds four rows above a squeezed photo</h3></div>
+    <p>The full street address and the corporate office address (three lines each at 1280px) push the resort photo down to about 190px. The 12px labels at 65% white make the hierarchy hard to scan.</p>
+    <p class="where">components/sections/BookContact.tsx:24-29, 47-72, 73</p>
+    <p class="fix"><b>Fix:</b> shorten to "Kenran Resort, Tegallalang", move the corporate office address to the footer, and link the address to Google Maps.</p>
+  </article>
+</div>
+
+<!-- ============ TYPE ============ -->
+<h2 id="type">Typography &amp; contrast</h2>
+<div class="list">
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">A11Y-02</span><h3>The hero gradient text fails contrast</h3></div>
+    <p>"Mannat Wellness" fades from <code>#62c32c</code>, which is about 2.1:1 on the cream background. Large text needs at least 3:1, so the top of every letter fails.</p>
+    <p class="where">components/sections/Hero.tsx:49</p>
+    <p class="fix"><b>Fix:</b> start the gradient at <code>#0f9b0f</code> (3.5:1) or darker, or use solid <code>text-leaf-600</code>.</p>
+  </article>
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">TYP-02</span><h3>Too much text is set at 11–12.8px</h3></div>
+    <p>I measured 60 text nodes under 13px on the home page, including nav links (12.5px Audiowide), every button (12.8px), program badges and poster captions (11.2px), fact labels, pills and team names (12.2px). Audiowide's wide letters make this worse.</p>
+    <p class="where">Nav.tsx:156 · Button.tsx:24 · Programs.tsx:34, 50 · Highlights.tsx:26 · Team.tsx:28-29 · ListCard.tsx · Footer.tsx:40 · ytt-200/page.tsx:154, 198 (<code>text-xs</code> chips)</p>
+    <p class="fix"><b>Fix:</b> set nav and buttons to at least 14px, labels and chips to at least 13px, and body text to 15–16px.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">A11Y-03</span><h3>12px text at 60% white fails AA</h3></div>
+    <p>"Sample" and "Topics change weekly…" use <code>text-white/60</code> on <code>leaf-800</code>, about 4.2:1. Text this small needs 4.5:1.</p>
+    <p class="where">app/ytt-200/page.tsx:85, 99</p>
+    <p class="fix"><b>Fix:</b> change it to <code>text-white/75</code>.</p>
+  </article>
+</div>
+
+<!-- ============ A11Y / INTERACTION ============ -->
+<h2 id="a11y">Interaction &amp; accessibility (Vercel Web Interface Guidelines)</h2>
+<div class="list">
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">A11Y-01</span><h3>Poster titles only appear on mouse hover</h3></div>
+    <p>The caption is <code>opacity-0</code> until <code>group-hover</code>. Touch and keyboard users never see it, and the figures can't receive focus.</p>
+    <p class="where">components/sections/Highlights.tsx:26</p>
+    <p class="fix"><b>Fix:</b> show captions all the time, below the image rather than on top of it.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">A11Y-04</span><h3>Content is invisible until JavaScript runs, which delays LCP</h3></div>
+    <p><code>Reveal</code> and the hero <code>motion.*</code> elements render on the server with <code>opacity:0</code>. If JavaScript is slow or fails, sections stay blank, and the hero h1 and images wait for hydration before appearing.</p>
+    <p class="where">components/Reveal.tsx:16 · Hero.tsx:43-44, 93-94 · DetailHero.tsx:35, 83</p>
+    <p class="fix"><b>Fix:</b> render the hero without an entrance animation (or animate <code>transform</code> only), and keep <code>Reveal</code> for sections below the fold.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">UX-05</span><h3>Images that aren't links zoom on hover</h3></div>
+    <p>Twelve image blocks zoom in over 1.2s on hover (About, Locations, Hero, Team, DetailHero, Highlights), but only the Programs cards are clickable. The zoom suggests a click that does nothing, and it adds constant image movement.</p>
+    <p class="where">About.tsx:26 · Locations.tsx:39 · Hero.tsx:104, 135 · Team.tsx:24 · DetailHero.tsx:94 · Highlights.tsx:24</p>
+    <p class="fix"><b>Fix:</b> keep the hover zoom on the Programs cards (Programs.tsx:32) and remove it everywhere else.</p>
+  </article>
+  <article class="f" data-s="l">
+    <div class="fh"><span class="sev l">Low</span><span class="id">A11Y-05</span><h3>The team list is a pointless tab stop on desktop</h3></div>
+    <p><code>tabIndex={0}</code> is there so the list can be scrolled with the keyboard on mobile. On large screens it is a non-scrolling grid, so the tab stop does nothing.</p>
+    <p class="where">components/sections/Team.tsx:15</p>
+    <p class="fix"><b>Fix:</b> make it focusable only below <code>lg</code>, or drop it, since the scroll-snap carousel stays touch-scrollable without it. No play/pause control or position numbers need to be added.</p>
+  </article>
+  <article class="f" data-s="l">
+    <div class="fh"><span class="sev l">Low</span><span class="id">UX-07</span><h3>Decorative numbers add noise</h3></div>
+    <p>The YTT highlight cards show large "01–06" counters at 12% opacity, and the retreat itinerary has numbered circles 1–4. Neither is a slideshow, but per your rule on numbers they add clutter without meaning.</p>
+    <p class="where">app/ytt-200/page.tsx:58-60 · app/retreats/2-day-couples/page.tsx:99-106</p>
+    <p class="fix"><b>Fix:</b> remove the 01–06 counters. Replace the itinerary numbers with a small dot or a rough time ("Afternoon", "Evening").</p>
+  </article>
+</div>
+
+<!-- ============ CONTENT ============ -->
+<h2 id="content">Content &amp; UX copy</h2>
+<div class="list">
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">UX-01</span><h3>The couple's retreat has no price anywhere</h3></div>
+    <p>The YTT page shows "From $2,800" in the hero and in the packages. The retreat page has no price at all (the old flyer said $290). Visitors have to message on WhatsApp just to find out what it costs.</p>
+    <p class="where">app/retreats/2-day-couples/page.tsx:21-29 · lib/content.ts:75-79</p>
+    <p class="fix"><b>Fix:</b> pass <code>price</code> to <code>DetailHero</code> and add it to the Programs card facts.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">UX-02</span><h3>Footer links point at sections that don't have that content</h3></div>
+    <p>"Yoga Classes" goes to <code>/#programs</code> (which only lists YTT and the retreat), "Private Yoga" goes to the contact form, and "Hospitality" goes to Locations.</p>
+    <p class="where">lib/content.ts:116-125</p>
+    <p class="fix"><b>Fix:</b> rename the links to match where they go ("Programs", "Enquire", "Locations"), or remove them.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">UX-03</span><h3>The same label leads to two different places</h3></div>
+    <p>"Book your stay" on the Kenran card opens the external hotel booking site, but "Book your stay" is also the heading of the Mannat booking form. Visitors can't tell which one books the retreat.</p>
+    <p class="where">lib/content.ts:45 · BookContact.tsx:20</p>
+    <p class="fix"><b>Fix:</b> rename the Kenran button to "Kenran rooms ↗", or "Book hotel only".</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">UX-04</span><h3>Times are ambiguous and formatted inconsistently</h3></div>
+    <p>The YTT day lists "6:00 Meditation" and "6:00 Dinner" with no AM/PM, and nothing between 1:30 and 6:00. The stay tiles use "2 PM / 12 PM" on YTT but "14:00 · out 12:00" on the retreat page.</p>
+    <p class="where">lib/content.ts:160-170, 177-178, 224</p>
+    <p class="fix"><b>Fix:</b> use one format (for example "6:00 am"), and add the afternoon sessions or label the gap "Self-study".</p>
+  </article>
+  <article class="f" data-s="l">
+    <div class="fh"><span class="sev l">Low</span><span class="id">UX-06</span><h3>Repeated calls to action and repeated chips</h3></div>
+    <p>Highlights has both a "Follow on Instagram" button and an Instagram tile. The hero chips (Yoga · Meditation · Sound healing) are repeated word for word on the first About card.</p>
+    <p class="where">Highlights.tsx:50, 61-71 · Hero.tsx:12-16 · lib/content.ts:28</p>
+    <p class="fix"><b>Fix:</b> keep one Instagram call to action, and change the About chips to different benefits.</p>
+  </article>
+  <article class="f" data-s="l">
+    <div class="fh"><span class="sev l">Low</span><span class="id">UX-08</span><h3>Open content items from the build</h3></div>
+    <p>The phone number displays as "+62 811-396-1800-6" (an odd grouping), and the YTT dates (Jan 6–26, 2027) still need confirming against the live site.</p>
+    <p class="where">lib/content.ts:2, 63, 151</p>
+    <p class="fix"><b>Fix:</b> confirm both with the business and display the number as "+62 811 3961 8006".</p>
+  </article>
+</div>
+
+<!-- ============ MOBILE ============ -->
+<h2 id="mobile">Mobile (390×844)</h2>
+<div class="list">
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">MOB-01</span><h3>Pages are very long on phones</h3></div>
+    <p>The home page is 9,249px tall (about 11 screens), YTT is 7,323px and the Retreat page is 5,450px. Every YTT highlight card is full width with a large empty number area, and the Highlights posters stack into tiny unreadable squares.</p>
+    <p class="where">ytt-200/page.tsx:43 (<code>sm:grid-cols-2</code>, one column below 640px) · Highlights.tsx:56</p>
+    <p class="fix"><b>Fix:</b> use two columns for the YTT highlights on mobile, put Highlights in a swipeable row (no counters, no play/pause), and hide the decorative circle and blob images below <code>sm</code>.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">MOB-02</span><h3>Program facts wrap onto three lines</h3></div>
+    <p>On phones, "Jan 6– / 26, / 2027", "1 night / villa" and "3 / Ayurvedic" break inside the 3-column fact strip.</p>
+    <p class="where">components/sections/Programs.tsx:47-54</p>
+    <p class="fix"><b>Fix:</b> use shorter values ("6–26 Jan", "1 night", "3 meals"), or switch to two columns below <code>sm</code>.</p>
+  </article>
+</div>
+
+<!-- ============ PERF ============ -->
+<h2 id="perf">Performance &amp; Vercel storage</h2>
+<div class="list">
+  <article class="f" data-s="h">
+    <div class="fh"><span class="sev h">High</span><span class="id">PERF-02</span><h3>Photos saved as heavy PNGs, plus unused files</h3></div>
+    <p><code>public/images</code> holds 5.2 MB. The heaviest files are photos saved as PNG: <code>4-day-retreat.png</code> 764 KB, <code>welcome.png</code> 375 KB (shown at 80px), <code>qi-gong.png</code> 373 KB, <code>acro-yoga.png</code> 171 KB and <code>teacher.png</code> 116 KB. About 0.44 MB is never referenced at all.</p>
+    <p class="where">public/images/** (table below)</p>
+    <p class="fix"><b>Fix:</b> resize each file to the largest size it is shown at, ×2 for retina, then compress to WebP (keeping JPEG when that comes out smaller). Overwrite the files in place so no duplicate copies are created, and delete the unused ones.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">PERF-03</span><h3>The blurred poster backgrounds double the downloads</h3></div>
+    <p>Each poster renders twice: once blurred behind and once sharp on top. That is 16 optimizer requests for 8 posters, and eight <code>blur-2xl</code> layers to paint.</p>
+    <p class="where">components/sections/Highlights.tsx:17-18</p>
+    <p class="fix"><b>Fix:</b> remove the blurred layer. If the poster doesn't fill the tile, use a solid tint behind it.</p>
+  </article>
+  <article class="f" data-s="m">
+    <div class="fh"><span class="sev m">Medium</span><span class="id">PERF-04</span><h3>Three hero images are marked priority, and the logo is served far too large</h3></div>
+    <p>Three images in the home hero have <code>priority</code>, so they compete for bandwidth with the LCP image. The 97px nav logo is requested at <code>w=1200</code> on mobile because it has no <code>sizes</code>.</p>
+    <p class="where">Hero.tsx:102, 133 · DetailHero.tsx:92, 104 · Nav.tsx:135-142</p>
+    <p class="fix"><b>Fix:</b> keep <code>priority</code> on the main arch image only, and save the logo as a 256px WebP (about 12 KB).</p>
+  </article>
+  <article class="f" data-s="l">
+    <div class="fh"><span class="sev l">Low</span><span class="id">PERF-05</span><h3>Some photos are smaller than their display size on retina screens</h3></div>
+    <p>The hero arch, Locations tiles, About cards and team portraits are shown larger than half their source size. The fetch script already pulled the full-size WordPress uploads, so these are the largest copies available. They'll look slightly soft on 2× screens, but they won't be broken.</p>
+    <p class="where">scripts/fetch-assets.mjs · rows marked "soft on retina" below</p>
+    <p class="fix"><b>Fix:</b> only fixable with larger originals from the photographer or the business. Don't upscale them.</p>
+  </article>
+</div>
+
+<h3 style="margin:20px 0 8px">Configuration to apply during implementation (not applied yet)</h3>
+<p class="sub">Merge this into the existing <code>next.config.ts</code> and keep everything else in it as it is:</p>
+<pre>import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+  images: {
+    // Serve files from /public as-is: no Vercel Image Optimization requests or quota.
+    unoptimized: true,
+  },
+};
+
+export default nextConfig;</pre>
+<div class="note">
+  <p><b>What changes when this is turned on:</b> <code>next/image</code> stops generating a <code>srcset</code>, so each file is sent at its stored size. That is why the files have to be pre-sized first (table below). Everything else still works: <code>width</code>/<code>height</code> or <code>fill</code> + <code>sizes</code> still reserve layout space, images below the fold stay <code>loading="lazy"</code> (the default without <code>priority</code>), and the hero keeps one <code>priority</code> image.</p>
+  <p><b>Trade-off:</b> at 2× targets, the images on the home page would total about 1.5 MB if a visitor scrolled all the way down. The optimizer currently sends about 0.9 MB on desktop and 1.3 MB on mobile. Lazy loading keeps the first screen at about 0.26 MB. Capping the large photos (villa-1/2, kenran-gallery-1) at 1.5× brings the total to about 1.1 MB. For two or three hero images, a <code>loaderFile</code> that points at pre-built <code>-640</code>/<code>-1280</code> files gives back a responsive <code>srcset</code> and still uses no Vercel quota.</p>
+</div>
+
+<h3 style="margin:20px 0 8px">Image-by-image plan (trial-compressed in a scratch folder, project untouched)</h3>
+<div class="tbl">
+<table>
+  <thead><tr><th>File</th><th>Source px</th><th>Largest shown (CSS px)</th><th>Target width</th><th class="n">Now KB</th><th class="n">Trial WebP KB</th><th>Note</th></tr></thead>
+  <tbody>
+    <tr><td>highlights/4-day-retreat.png</td><td>1080x1080</td><td>317px</td><td>640w</td><td class="n">764</td><td class="n">75</td><td>Expired flyer (IMG-01)</td></tr>
+    <tr><td>about/welcome.png</td><td>512x512</td><td>80px</td><td>160w</td><td class="n">375</td><td class="n">5</td><td>Replace (IMG-05)</td></tr>
+    <tr><td>highlights/qi-gong.png</td><td>1080x1080</td><td>317px</td><td>640w</td><td class="n">373</td><td class="n">59</td><td>Dated flyer (IMG-01)</td></tr>
+    <tr><td>retreat/villa-1.webp</td><td>1900x1267</td><td>714px</td><td>1440w</td><td class="n">248</td><td class="n">101</td><td>Used 3× (IMG-03)</td></tr>
+    <tr><td>retreat/villa-2.webp</td><td>1900x1267</td><td>714px</td><td>1440w</td><td class="n">232</td><td class="n">97</td><td></td></tr>
+    <tr><td>locations/kenran-gallery-1.jpeg</td><td>1024x768</td><td>536px</td><td>1024w</td><td class="n">231</td><td class="n">205</td><td>Cap at 1.5× → ~800w</td></tr>
+    <tr><td>highlights/acro-yoga.png</td><td>1080x1080</td><td>317px</td><td>640w</td><td class="n">171</td><td class="n">45</td><td>Dated flyer (IMG-01)</td></tr>
+    <tr><td>locations/kenran-2.jpg</td><td>679x879</td><td>296px</td><td>592w</td><td class="n">156</td><td class="n">87</td><td></td></tr>
+    <tr><td>about/why-us-tall.jpg</td><td>683x1024</td><td>523px</td><td>683w</td><td class="n">134</td><td class="n">74</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>retreat/villa-3.webp</td><td>768x1024</td><td>296px</td><td>608w</td><td class="n">133</td><td class="n">50</td><td></td></tr>
+    <tr><td>locations/kenran-4.jpg</td><td>679x879</td><td>273px</td><td>560w</td><td class="n">132</td><td class="n">59</td><td></td></tr>
+    <tr><td>highlights/talkshow.jpg</td><td>1080x1080</td><td>317px</td><td>640w</td><td class="n">127</td><td class="n">45</td><td>Remove (IMG-01)</td></tr>
+    <tr><td>locations/rcg-2.jpg</td><td>679x879</td><td>298px</td><td>608w</td><td class="n">127</td><td class="n">100</td><td></td></tr>
+    <tr><td>locations/kenran-3.jpg</td><td>679x879</td><td>672px</td><td>679w</td><td class="n">125</td><td class="n">82</td><td>Used 4× (IMG-03) · <span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>ytt/teacher.png</td><td>512x512</td><td>229px</td><td>464w</td><td class="n">116</td><td class="n">32</td><td>Fetch the original (IMG-06)</td></tr>
+    <tr><td>locations/rcg-1.jpg</td><td>679x879</td><td>606px</td><td>679w</td><td class="n">109</td><td class="n">98</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>locations/kenran-1.jpg</td><td>679x879</td><td>556px</td><td>679w</td><td class="n">108</td><td class="n">59</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>locations/kenran-gallery-5.jpeg</td><td>1024x683</td><td>654px</td><td>1024w</td><td class="n">98</td><td class="n">58</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>locations/kenran-gallery-3.jpeg</td><td>1024x683</td><td>787px</td><td>1024w</td><td class="n">93</td><td class="n">50</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>locations/kenran-gallery-4.jpeg</td><td>1024x683</td><td>504px</td><td>1008w</td><td class="n">91</td><td class="n">50</td><td></td></tr>
+    <tr><td>brand/logo-horizontal.png</td><td>555x228</td><td>122px</td><td>256w</td><td class="n">70</td><td class="n">12</td><td></td></tr>
+    <tr><td>highlights/sound-bath.jpg</td><td>810x810</td><td>317px</td><td>640w</td><td class="n">68</td><td class="n">63</td><td>Dated flyer (IMG-01)</td></tr>
+    <tr><td>highlights/full-moon.jpg</td><td>810x810</td><td>648px</td><td>810w</td><td class="n">67</td><td class="n">67</td><td>Keep JPEG (WebP came out larger) · <span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>about/beach-sunset.jpeg</td><td>683x1024</td><td>557px</td><td>683w</td><td class="n">63</td><td class="n">22</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>highlights/2-day-retreat.jpg</td><td>810x810</td><td>317px</td><td>640w</td><td class="n">61</td><td class="n">46</td><td>Dated flyer (IMG-01)</td></tr>
+    <tr><td>brand/nattis-logo.png</td><td>700x700</td><td>104px</td><td>208w</td><td class="n">56</td><td class="n">15</td><td></td></tr>
+    <tr><td>retreat/icon-vegetarian.png</td><td>512x512</td><td>72px</td><td>144w</td><td class="n">49</td><td class="n">5</td><td>Replace with lucide icons (IMG-08)</td></tr>
+    <tr><td>highlights/thai-monks.jpg</td><td>810x810</td><td>317px</td><td>640w</td><td class="n">44</td><td class="n">32</td><td>Dated flyer (IMG-01)</td></tr>
+    <tr><td>team/yogi.jpeg</td><td>450x450</td><td>320px</td><td>450w</td><td class="n">43</td><td class="n">24</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>locations/rcg-3.jpg</td><td>679x879</td><td>298px</td><td>608w</td><td class="n">35</td><td class="n">16</td><td></td></tr>
+    <tr><td>team/ida-risi.jpg</td><td>450x450</td><td>320px</td><td>450w</td><td class="n">32</td><td class="n">15</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>retreat/icon-yoga.png</td><td>512x512</td><td>72px</td><td>144w</td><td class="n">31</td><td class="n">6</td><td>Replace with lucide icons (IMG-08)</td></tr>
+    <tr><td>brand/certificates.jpg</td><td>600x280</td><td>144px</td><td>288w</td><td class="n">28</td><td class="n">6</td><td></td></tr>
+    <tr><td>retreat/icon-spa.png</td><td>512x512</td><td>72px</td><td>144w</td><td class="n">27</td><td class="n">3</td><td>Replace with lucide icons (IMG-08)</td></tr>
+    <tr><td>about/mission.jpg</td><td>512x512</td><td>240px</td><td>480w</td><td class="n">26</td><td class="n">17</td><td></td></tr>
+    <tr><td>team/rifkal.jpg</td><td>450x450</td><td>320px</td><td>450w</td><td class="n">26</td><td class="n">11</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>team/lisa.jpg</td><td>450x450</td><td>321px</td><td>450w</td><td class="n">23</td><td class="n">9</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>team/gaurav.jpg</td><td>450x450</td><td>321px</td><td>450w</td><td class="n">22</td><td class="n">9</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>team/sanjay.jpg</td><td>450x450</td><td>320px</td><td>450w</td><td class="n">20</td><td class="n">8</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>retreat/icon-all-inclusive.png</td><td>512x512</td><td>72px</td><td>144w</td><td class="n">19</td><td class="n">3</td><td>Replace with lucide icons (IMG-08)</td></tr>
+    <tr><td>brand/kenran-logo.png</td><td>501x500</td><td>80px</td><td>176w</td><td class="n">16</td><td class="n">5</td><td></td></tr>
+    <tr><td>brand/logo-mark.png</td><td>294x267</td><td>224px</td><td>294w</td><td class="n">15</td><td class="n">8</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>about/hands-heart.jpg</td><td>350x350</td><td>80px</td><td>160w</td><td class="n">14</td><td class="n">2</td><td></td></tr>
+    <tr><td>team/ni-kadek.jpg</td><td>300x300</td><td>568px</td><td>300w</td><td class="n">13</td><td class="n">5</td><td>Needs a larger original (IMG-07) · <span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>decor/background-2.png</td><td>512x512</td><td>640px</td><td>512w</td><td class="n">11</td><td class="n">4</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td>decor/background-1.png</td><td>512x512</td><td>600px</td><td>512w</td><td class="n">10</td><td class="n">4</td><td><span class="tag bad">soft on retina</span></td></tr>
+    <tr><td><b>Total (images in use)</b></td><td></td><td></td><td></td><td class="n"><b>4832</b></td><td class="n"><b>1848</b></td><td>−62%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 style="margin:20px 0 8px">Unused files (about 0.44 MB)</h3>
+<div class="tbl">
+<table>
+  <thead><tr><th>File</th><th class="n">KB</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>images/decor/diwali.png</td><td class="n">334</td><td>Delete</td></tr>
+    <tr><td>images/about/why-us.jpg</td><td class="n">30</td><td>Use it to replace a duplicate (IMG-03), otherwise delete</td></tr>
+    <tr><td>images/retreat/hero.webp</td><td class="n">25</td><td>Use it to replace a duplicate (IMG-02/03), otherwise delete</td></tr>
+    <tr><td>images/ytt/icon-4, 5, 6, 8, 9, 10.png</td><td class="n">34</td><td>Delete</td></tr>
+    <tr><td>images/brand/logo.png</td><td class="n">18</td><td>Delete (logo-horizontal.png is the one in use)</td></tr>
+    <tr><td>images/brand/favicon.png (16×16)</td><td class="n">1</td><td>Delete. Generate <code>app/icon.png</code> (32px) and <code>app/apple-icon.png</code> (180px) from logo-mark.png instead of serving the 294px PNG as the favicon (layout.tsx:28)</td></tr>
+    <tr><td>file.svg, globe.svg, next.svg, vercel.svg, window.svg</td><td class="n">~5</td><td>Delete (Create Next App leftovers)</td></tr>
+    <tr><td>images/brand/logo-full.png</td><td class="n">19</td><td><b>Keep.</b> It is the Open Graph image (layout.tsx:32); saving a 1200×630 version would make link previews look better</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="sub" style="margin-top:8px">The build already ignores <code>.next/</code> and <code>*.tsbuildinfo</code>. This report lives in <code>docs/</code>, outside <code>public/</code>, so it is never served or counted as a static asset.</p>
+
+<!-- ============ PLAN ============ -->
+<h2 id="plan">Implementation order</h2>
+<ol class="steps">
+  <li><b>Images first</b> (PERF-01/02/03/04, IMG-01…12): replace duplicates and flyers with existing originals, delete unused files, run one sharp pass that resizes to the target widths and outputs WebP (keeping JPEG where smaller) in place, update paths in <code>lib/content.ts</code>, then merge <code>images: { unoptimized: true }</code>.</li>
+  <li><b>Spacing</b>: add a 5px token, replace every value in the spacing table, lower the card radius to 8–10px wherever padding becomes 5px, and stop cards from stretching (LAY-01).</li>
+  <li><b>Alignment and congestion</b>: ALN-01…05, CNG-01…04, MOB-01/02.</li>
+  <li><b>Type and accessibility</b>: TYP-01 (numbers in Exo 2), TYP-02, A11Y-01…05.</li>
+  <li><b>Copy</b>: UX-01…08.</li>
+  <li><b>Verify</b>: rerun the Playwright checks (per-element overflow, nav landing, gaps ≤ 5px) at 1280×720, 1024×768, 1440×900, 1920×1080 and 390×844, then <code>next build</code> and compare <code>public/</code> size.</li>
+</ol>
+
+<footer>
+  How this was measured: production build (<code>next build</code>, all routes static, 168 KB first-load JS on <code>/</code>) served locally. Chromium via Playwright, scrolled through each page so lazy and in-view content loaded, then measured computed gap and padding, text sizes, tap targets, overflow and image transfer sizes, and screenshotted each section. Contrast ratios were calculated from the theme tokens in <code>app/globals.css</code>.
+</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('theme');
+  try{var t=localStorage.getItem('audit-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  btn.addEventListener('click',function(){
+    var dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme')==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = dark ? 'light' : 'dark'; root.setAttribute('data-theme',next);
+    try{localStorage.setItem('audit-theme',next);}catch(e){}
+  });
+  var chips=[].slice.call(document.querySelectorAll('.chip')), items=[].slice.call(document.querySelectorAll('.f'));
+  chips.forEach(function(c){ c.addEventListener('click',function(){
+    var f=c.getAttribute('data-f');
+    chips.forEach(function(o){o.setAttribute('aria-pressed', String(o===c));});
+    items.forEach(function(i){ i.hidden = !(f==='all' || i.getAttribute('data-s')===f); });
+  });});
+})();
+</script>
+</body>
+</html>
